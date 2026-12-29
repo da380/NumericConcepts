@@ -33,7 +33,7 @@ include(FetchContent)
 FetchContent_Declare(
   NumericConcepts
   GIT_REPOSITORY https://github.com/da380/NumericConcepts.git
-  GIT_TAG        v0.1.0)
+  GIT_TAG        v1.1.0)
 FetchContent_MakeAvailable(NumericConcepts)
 
 add_executable(my_app main.cpp)
@@ -43,7 +43,7 @@ target_link_libraries(my_app PRIVATE NumericConcepts::NumericConcepts)
 @subsection install_find With find_package
 
 ```cmake
-find_package(NumericConcepts 0.1 REQUIRED)
+find_package(NumericConcepts 1.1 REQUIRED)
 target_link_libraries(my_app PRIVATE NumericConcepts::NumericConcepts)
 ```
 
@@ -140,7 +140,7 @@ Numerical code usually needs more, and the strength refinements above supply it
 without the caller writing the same three lines each time:
 
 ```cpp
-// Before: every consumer wrote its own refinement.
+// Without them, every consumer writes its own refinement.
 template <typename T>
 concept SampledSignal = requires {
   requires NumericConcepts::RealRange<T>;
@@ -148,7 +148,7 @@ concept SampledSignal = requires {
   requires std::ranges::sized_range<T>;
 };
 
-// Now:
+// With them:
 template <NumericConcepts::RealRandomAccessRange T>
 void Resample(const T& signal);
 ```

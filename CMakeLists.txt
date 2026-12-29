@@ -1,8 +1,8 @@
-cmake_minimum_required(VERSION 3.15...3.31)
+cmake_minimum_required(VERSION 3.24...3.31)
 
 project(
     NumericConcepts
-    VERSION 0.1.0
+    VERSION 1.1.0
     DESCRIPTION "C++20 concepts for generic numerical programming"
     HOMEPAGE_URL "https://github.com/da380/NumericConcepts"
     LANGUAGES CXX)
@@ -60,22 +60,22 @@ endif()
 
 # --- Options ---
 
-# ON even when this is a subproject, which is deliberate and unlike the usual
-# top-level-only default. A library that links NumericConcepts publicly and
-# exports its own targets cannot be installed unless NumericConcepts is in an
-# export set too: CMake refuses with "includes target X which requires target
-# NumericConcepts that is not in any export set". Since being consumed by such
-# libraries is the point of this one, the rules stay on, and a consumer that
-# genuinely does not want them says so.
-option(NUMERICCONCEPTS_INSTALL "Generate the install rules for NumericConcepts" ON)
+# The install rules, like the tests and the examples, are on when this is the
+# top-level project and off when it is a subproject. A library that links
+# NumericConcepts publicly and exports its own targets cannot be installed
+# unless NumericConcepts is in an export set too: CMake refuses with "includes
+# target X which requires target NumericConcepts that is not in any export
+# set". Such a library sets NUMERICCONCEPTS_INSTALL to ON before it fetches
+# this one, when it is itself to be installed.
+option(NUMERICCONCEPTS_INSTALL "Generate the install rules for NumericConcepts" ${NUMERICCONCEPTS_IS_TOP_LEVEL})
 option(NUMERICCONCEPTS_BUILD_EXAMPLES "Build the examples" ${NUMERICCONCEPTS_IS_TOP_LEVEL})
-option(NUMERICCONCEPTS_BUILD_TESTS "Build the tests" OFF)
+option(NUMERICCONCEPTS_BUILD_TESTS "Build the tests" ${NUMERICCONCEPTS_IS_TOP_LEVEL})
 option(NUMERICCONCEPTS_BUILD_DOCS "Build the Doxygen documentation" OFF)
 
 # Only the prefixed spellings are read. The unprefixed BUILD_TESTS and
-# BUILD_DOCS that used to be honoured here belong to whichever project is
-# consuming this one, so they switched on this project's tests and docs in
-# every superbuild that set them for itself.
+# BUILD_DOCS belong to whichever project is consuming this one, so honouring
+# them would switch on this project's tests and docs in every superbuild that
+# set them for itself.
 
 # --- Installation and packaging ---
 
@@ -99,7 +99,7 @@ if(NUMERICCONCEPTS_INSTALL)
         DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
     )
 
-    # SameMajorVersion, rather than the AnyNewerVersion this used to be, matches
+    # SameMajorVersion, rather than AnyNewerVersion, matches
     # the promise the README makes: within a major version the vocabulary only
     # grows, so any later release satisfies an earlier request, but a future 2.x
     # must not silently satisfy find_package(NumericConcepts 1.0).

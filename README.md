@@ -121,9 +121,7 @@ concepts are present.
 
 Full documentation, including the design rationale, is in
 [`docs/mainpage.md`](docs/mainpage.md) and in the Doxygen output built by
-`-DNUMERICCONCEPTS_BUILD_DOCS=ON`. That output is not published anywhere yet;
-[`docs/publishing-documentation.md`](docs/publishing-documentation.md) is the
-recipe for putting it on GitHub Pages.
+`-DNUMERICCONCEPTS_BUILD_DOCS=ON`.
 
 ## Requirements
 
@@ -131,7 +129,7 @@ recipe for putting it on GitHub Pages.
   The headers themselves compile with Clang 14, but that release paired with
   libstdc++ 12 mishandles some standard `<ranges>` pipelines, so it is not
   claimed as supported.
-- CMake 3.15 or later.
+- CMake 3.24 or later.
 
 ## Using it
 
@@ -146,7 +144,7 @@ include(FetchContent)
 FetchContent_Declare(
   NumericConcepts
   GIT_REPOSITORY https://github.com/da380/NumericConcepts.git
-  GIT_TAG        v0.1.0)
+  GIT_TAG        v1.1.0)
 FetchContent_MakeAvailable(NumericConcepts)
 
 target_link_libraries(YourApp PRIVATE NumericConcepts::NumericConcepts)
@@ -168,7 +166,7 @@ cmake --install build
 Then, from your project:
 
 ```cmake
-find_package(NumericConcepts 0.1 REQUIRED)
+find_package(NumericConcepts 1.1 REQUIRED)
 target_link_libraries(YourApp PRIVATE NumericConcepts::NumericConcepts)
 ```
 
@@ -184,41 +182,48 @@ list separated by `:` on Unix or `;` on Windows.
 
 ### Vendoring
 
-The library is five headers with no dependencies beyond the standard library, so
+The library is seven headers with no dependencies beyond the standard library, so
 copying `include/NumericConcepts` into your own tree is a perfectly reasonable
 option.
 
 ## Build options
 
-All options are off by default unless noted, and are only of interest when
-building this repository directly.
+All options are off by default unless noted. The tests, the examples and the
+install rules are on when this repository is built directly and off when it is
+a subproject.
 
 | Option                            | Default        | Effect                                |
 | --------------------------------- | -------------- | ------------------------------------- |
-| `NUMERICCONCEPTS_BUILD_TESTS`     | `OFF`          | Build the GoogleTest suite            |
+| `NUMERICCONCEPTS_BUILD_TESTS`     | on if top-level | Build the GoogleTest suite            |
 | `NUMERICCONCEPTS_BUILD_EXAMPLES`  | on if top-level | Build the programs in `examples/`     |
 | `NUMERICCONCEPTS_BUILD_DOCS`      | `OFF`          | Build the Doxygen documentation       |
-| `NUMERICCONCEPTS_INSTALL`         | `ON`           | Generate the install rules, even as a subproject |
+| `NUMERICCONCEPTS_INSTALL`         | on if top-level | Generate the install rules            |
 
 ```bash
-cmake -S . -B build -DNUMERICCONCEPTS_BUILD_TESTS=ON
+cmake -S . -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+`CMakePresets.json` holds two presets: `default`, with the tests and examples,
+and `minimal`, with everything optional off (`cmake --preset default`, then
+`cmake --build --preset default` and `ctest --preset default`).
+
 Only these prefixed names are read. The unprefixed `BUILD_TESTS` and
-`BUILD_DOCS` used to be honoured too, but they belong to whichever project
-consumes this one, and setting them there switched on this project's tests and
-docs as well. Every target is prefixed `numericconcepts_` for the same reason:
+`BUILD_DOCS` belong to whichever project consumes this one, and honouring them
+would switch on this project's tests and docs whenever that project set them. Every target is prefixed `numericconcepts_` for the same reason:
 `numericconcepts_docs`, and the examples as `numericconcepts_01-numeric_types`
 and so on, whose programs keep their plain names.
 
-`NUMERICCONCEPTS_INSTALL` stays on when NumericConcepts is a subproject, which
-differs from the common top-level-only default. A library that links it
-publicly and exports its own targets cannot be installed otherwise — CMake
-refuses with *"requires target NumericConcepts that is not in any export
-set"* — and being consumed by such libraries is the point of this one. Turn it
-off if your project really does not want the rules.
+`NUMERICCONCEPTS_INSTALL` is off when NumericConcepts is a subproject. A
+library that links it publicly and exports its own targets cannot be installed
+unless NumericConcepts is in an export set too — CMake refuses with *"requires
+target NumericConcepts that is not in any export set"* — so such a library
+turns the rules on before it fetches this one:
+
+```cmake
+set(NUMERICCONCEPTS_INSTALL ON CACHE BOOL "Install NumericConcepts alongside")
+```
 
 ## Versioning
 
@@ -227,8 +232,8 @@ only grows: a minor release may add concepts, but will avoid changing the
 meaning of an existing one.
 
 The installed package declares `SameMajorVersion` compatibility, so
-`find_package(NumericConcepts 0.1)` is satisfied by any later `0.x` and not by
-a future `1.0`.
+`find_package(NumericConcepts 1.1)` is satisfied by any later `1.x` and not by
+a future `2.0`.
 
 ## Licence
 
