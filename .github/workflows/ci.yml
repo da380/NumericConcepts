@@ -43,7 +43,7 @@ jobs:
             cxxflags: -stdlib=libc++
             packages: clang-18 libc++-18-dev libc++abi-18-dev
           - name: macos / apple-clang
-            os: macos-14
+            os: macos-15
             cc: clang
             cxx: clang++
           - name: windows / msvc
