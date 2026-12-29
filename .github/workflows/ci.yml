@@ -158,6 +158,14 @@ jobs:
           if(METHOD STREQUAL "find_package")
             find_package(NumericConcepts REQUIRED)
           else()
+            # A library that links NumericConcepts publicly and exports itself
+            # can only be installed if NumericConcepts is in an export set too.
+            # NUMERICCONCEPTS_INSTALL is off for a subproject, so such a library
+            # turns it on before fetching; the case is built rather than
+            # assumed.
+            if(METHOD STREQUAL "FetchContent-export")
+              set(NUMERICCONCEPTS_INSTALL ON CACHE BOOL "")
+            endif()
             include(FetchContent)
             FetchContent_Declare(NumericConcepts SOURCE_DIR "${SOURCE_DIR}")
             FetchContent_MakeAvailable(NumericConcepts)
@@ -165,10 +173,6 @@ jobs:
           add_executable(app main.cpp)
           target_link_libraries(app PRIVATE NumericConcepts::NumericConcepts)
 
-          # A library that links NumericConcepts publicly and exports itself
-          # can only be installed if NumericConcepts is in an export set too.
-          # That is why NUMERICCONCEPTS_INSTALL stays on for a subproject, so
-          # the case is built rather than assumed.
           if(METHOD STREQUAL "FetchContent-export")
             add_library(consumerlib INTERFACE)
             target_link_libraries(consumerlib

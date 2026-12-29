@@ -23,7 +23,7 @@
  */
 
 /** @brief The major version of the library. */
-#define NUMERICCONCEPTS_VERSION_MAJOR 0
+#define NUMERICCONCEPTS_VERSION_MAJOR 1
 
 /** @brief The minor version of the library. */
 #define NUMERICCONCEPTS_VERSION_MINOR 1
@@ -42,7 +42,7 @@
                                  NUMERICCONCEPTS_VERSION_PATCH)
 
 /** @brief This version of the library, as a string literal. */
-#define NUMERICCONCEPTS_VERSION_STRING "0.1.0"
+#define NUMERICCONCEPTS_VERSION_STRING "1.1.0"
 
 namespace NumericConcepts {
 
